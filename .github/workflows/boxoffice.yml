@@ -1,5 +1,5 @@
 
-name: AK Box Office Tracker - 6 Hour Check
+name: AK Box Office Tracker - 6 Hour Import
 
 on:
   schedule:
@@ -7,44 +7,155 @@ on:
   workflow_dispatch:
 
 jobs:
-  check:
+  import:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check Supabase connection settings
+      - name: Import CinemaIP daily collections
         env:
+          CINEMAIP_API_KEY: ${{ secrets.CINEMAIP_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
-          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SECRET_KEY" ]; then
-            echo "Supabase secrets are missing."
-            exit 1
-          fi
-          echo "Supabase settings are available."
+          python - <<'PY'
+          import os
+          import json
+          import urllib.request
+          import urllib.parse
+          import urllib.error
+          from datetime import date
 
-      - name: Test CinemaIP API key
-        env:
-          CINEMAIP_API_KEY: ${{ secrets.CINEMAIP_API_KEY }}
-        run: |
-          if [ -z "$CINEMAIP_API_KEY" ]; then
-            echo "CinemaIP API key is missing."
-            exit 1
-          fi
+          cinema_url = "https://cinemaip-api-48276813435.asia-south1.run.app/v1/boxoffice/charts?days=7&limit=25"
+          supabase = os.environ["SUPABASE_URL"].rstrip("/")
+          secret = os.environ["SUPABASE_SECRET_KEY"]
+          api_key = os.environ["CINEMAIP_API_KEY"]
 
-          STATUS=$(curl -sS -o response.json -w "%{http_code}" \
-            -H "X-API-Key: $CINEMAIP_API_KEY" \
-            "https://cinemaip-api-48276813435.asia-south1.run.app/v1/boxoffice/charts?days=7&limit=5")
+          def request(url, method="GET", data=None, headers=None):
+              body = json.dumps(data).encode() if data is not None else None
+              req = urllib.request.Request(
+                  url, data=body, method=method, headers=headers or {}
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as response:
+                      content = response.read()
+                      return json.loads(content) if content else []
+              except urllib.error.HTTPError as e:
+                  raise RuntimeError(
+                      f"Request failed: HTTP {e.code} - {e.read().decode()[:500]}"
+                  )
 
-          echo "CinemaIP HTTP status: $STATUS"
+          cinema = request(
+              cinema_url,
+              headers={"X-API-Key": api_key}
+          )
 
-          if [ "$STATUS" != "200" ]; then
-            echo "CinemaIP API test failed."
-            exit 1
-          fi
+          if not isinstance(cinema.get("movies"), list):
+              raise RuntimeError("CinemaIP response has no movie list")
 
-          if ! jq -e . response.json > /dev/null; then
-            echo "CinemaIP returned invalid JSON."
-            exit 1
-          fi
+          headers = {
+              "apikey": secret,
+              "Authorization": "Bearer " + secret,
+              "Content-Type": "application/json",
+              "Prefer": "return=representation"
+          }
 
-          echo "CinemaIP API key is working."
+          def db_request(table, params, method="GET", data=None):
+              query = urllib.parse.urlencode(params)
+              url = f"{supabase}/rest/v1/{table}?{query}"
+              return request(url, method, data, headers)
+
+          saved_movies = 0
+          saved_reports = 0
+
+          for movie in cinema["movies"]:
+              cpid = str(movie["cpid"])
+              title = movie["title"]
+              release = movie.get("release_date")
+
+              existing = db_request(
+                  "movies",
+                  {"cinemaip_id": f"eq.{cpid}", "select": "id"}
+              )
+
+              movie_data = {
+                  "cinemaip_id": cpid,
+                  "title": title,
+                  "industry": "India",
+                  "release_date": release
+              }
+
+              if existing:
+                  movie_id = existing[0]["id"]
+                  db_request(
+                      "movies",
+                      {"id": f"eq.{movie_id}"},
+                      "PATCH",
+                      movie_data
+                  )
+              else:
+                  created = db_request(
+                      "movies", {}, "POST", movie_data
+                  )
+                  if not created:
+                      raise RuntimeError(f"Could not save movie: {title}")
+                  movie_id = created[0]["id"]
+
+              saved_movies += 1
+
+              for daily in movie.get("daily", []):
+                  collection_date = daily["date"]
+
+                  day_number = None
+                  if release:
+                      difference = (
+                          date.fromisoformat(collection_date)
+                          - date.fromisoformat(release)
+                      ).days + 1
+                      if difference > 0:
+                          day_number = difference
+
+                  report = {
+                      "movie_id": movie_id,
+                      "collection_date": collection_date,
+                      "day_number": day_number,
+                      "india_net_cr": round(
+                          float(daily.get("net_revenue") or 0) / 10000000, 4
+                      ),
+                      "india_gross_cr": round(
+                          float(daily.get("gross_revenue") or 0) / 10000000, 4
+                      ),
+                      "overseas_gross_cr": None,
+                      "worldwide_gross_cr": None,
+                      "source_name": "CinemaIP",
+                      "source_url": "https://cinemaip.ai/data-api",
+                      "report_status": "Estimate"
+                  }
+
+                  old_report = db_request(
+                      "collection_reports",
+                      {
+                          "movie_id": f"eq.{movie_id}",
+                          "collection_date": f"eq.{collection_date}",
+                          "source_name": "eq.CinemaIP",
+                          "select": "id"
+                      }
+                  )
+
+                  if old_report:
+                      db_request(
+                          "collection_reports",
+                          {"id": f"eq.{old_report[0]['id']}"},
+                          "PATCH",
+                          report
+                      )
+                  else:
+                      db_request(
+                          "collection_reports", {}, "POST", report
+                      )
+
+                  saved_reports += 1
+
+          print(f"CinemaIP movies processed: {saved_movies}")
+          print(f"Daily reports processed: {saved_reports}")
+          print("CinemaIP import completed successfully.")
+          PY
