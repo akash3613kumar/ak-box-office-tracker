@@ -1,0 +1,24 @@
+name: AK Box Office Tracker - 6 Hour Check
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Supabase connection settings
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SECRET_KEY" ]; then
+            echo "Supabase secrets are missing."
+            exit 1
+          fi
+          echo "Supabase settings are available."
+          echo "Six-hour workflow is running."
+          echo "Box-office data importer will be added next."
