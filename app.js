@@ -1,7 +1,7 @@
 
 // AK BOX OFFICE TRACKER - SUPABASE VERSION
 
-const SUPABASE_URL = "https://kghsijbypthiranlwefm.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://kghsijbypthiranlwefm.supabase.co";
 const SUPABASE_KEY = "sb_publishable_GtgvGoIgNzVfAwrgNlRNKQ_AWeHcGOj";
 
 let db = { movies: [], reports: [] };
