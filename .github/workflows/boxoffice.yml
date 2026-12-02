@@ -1,3 +1,4 @@
+
 name: AK Box Office Tracker - 6 Hour Check
 
 on:
@@ -20,5 +21,30 @@ jobs:
             exit 1
           fi
           echo "Supabase settings are available."
-          echo "Six-hour workflow is running."
-          echo "Box-office data importer will be added next."
+
+      - name: Test CinemaIP API key
+        env:
+          CINEMAIP_API_KEY: ${{ secrets.CINEMAIP_API_KEY }}
+        run: |
+          if [ -z "$CINEMAIP_API_KEY" ]; then
+            echo "CinemaIP API key is missing."
+            exit 1
+          fi
+
+          STATUS=$(curl -sS -o response.json -w "%{http_code}" \
+            -H "X-API-Key: $CINEMAIP_API_KEY" \
+            "https://cinemaip-api-48276813435.asia-south1.run.app/v1/boxoffice/charts?days=7&limit=5")
+
+          echo "CinemaIP HTTP status: $STATUS"
+
+          if [ "$STATUS" != "200" ]; then
+            echo "CinemaIP API test failed."
+            exit 1
+          fi
+
+          if ! jq -e . response.json > /dev/null; then
+            echo "CinemaIP returned invalid JSON."
+            exit 1
+          fi
+
+          echo "CinemaIP API key is working."
