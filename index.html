@@ -1,60 +1,305 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AK Box Office Tracker</title><meta name="description" content="Indian and Hollywood box office tracker">
-<link rel="stylesheet" href="/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b10">
+  <meta name="description" content="AK Box Office Tracker - Indian and Hollywood box office collections, daily reports and source comparisons.">
+  <title>AK Box Office Tracker</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
+
 <body>
+
 <header class="topbar">
-  <a class="brand" href="#"><span class="brand-mark">AK</span><span>BOX OFFICE <b>TRACKER</b></span></a>
-  <nav><a href="#dashboard">Dashboard</a><a href="#movies">Movies</a><a href="#method">Data policy</a></nav>
+  <a class="brand" href="#dashboard">
+    <span class="brand-mark">AK</span>
+    <span>BOX OFFICE <b>TRACKER</b></span>
+  </a>
+
+  <nav>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#movies">Movies</a>
+    <a href="#method">Data policy</a>
+  </nav>
+
   <button id="adminBtn" class="outline">Admin</button>
 </header>
+
 <main>
-<section class="hero">
- <div class="hero-copy"><p class="eyebrow">THE GLOBAL BOX OFFICE, TRACKED</p><h1>Numbers tell<br><em>the story.</em></h1>
- <p class="sub">Track Indian cinema and Hollywood collections in one place.</p>
- <a class="primary" href="#movies">Explore tracker <span>↗</span></a></div>
- <div class="hero-art"><div class="poster-stack"><div class="poster p1">INDIAN<br><small>CINEMA</small></div><div class="poster p2">WORLD<br><small>WIDE</small></div><div class="poster p3">BOX<br><small>OFFICE</small></div></div><div class="orbit"></div></div>
-</section>
-<section id="dashboard" class="stats">
- <article><span>Movies tracked</span><strong id="movieCount">0</strong><small>Across all industries</small></article>
- <article><span>India net total</span><strong id="indiaTotal">—</strong><small>From entered reports</small></article>
- <article><span>Worldwide gross</span><strong id="worldTotal">—</strong><small>From entered reports</small></article>
- <article><span>Last updated</span><strong id="lastUpdated">—</strong><small>Local tracker data</small></article>
-</section>
-<section id="movies" class="content-section">
- <div class="section-head"><div><p class="eyebrow">COLLECTION DATABASE</p><h2>Movies <em>& rankings</em></h2></div><div class="filters"><input id="search" placeholder="Search movies…"><select id="industry"><option value="all">All industries</option><option>India</option><option>Hollywood</option></select><select id="sort"><option value="recent">Recently updated</option><option value="world">Worldwide gross</option><option value="india">India net</option><option value="title">Movie title</option></select></div></div>
- <div id="movieGrid" class="movie-grid"><div class="empty">No movies added yet. Open Admin to add your first title.</div></div>
-</section>
-<section id="method" class="method">
- <p class="eyebrow">TRANSPARENT BY DESIGN</p><h2>Every number needs <em>a source.</em></h2>
- <p>Collection figures are shown only when entered from a permitted source or an authorized data provider. Each report should include its source, currency, collection type and reporting date. Estimates are not presented as official figures.</p>
- <div class="method-grid"><div><b>01 / Discover</b><span>Movie metadata can be searched using TMDB when configured.</span></div><div><b>02 / Verify</b><span>Add a collection report with its original source and date.</span></div><div><b>03 / Track</b><span>The dashboard calculates totals and rankings from saved reports.</span></div></div>
-</section>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">THE GLOBAL BOX OFFICE, TRACKED</p>
+      <h1>Numbers tell<br><em>the story.</em></h1>
+      <p class="sub">
+        Track Indian cinema and Hollywood collections in one place.
+        Compare daily reports, worldwide figures and box office performance.
+      </p>
+      <a class="primary" href="#movies">Explore tracker <span>↗</span></a>
+    </div>
+
+    <div class="hero-art">
+      <div class="poster-stack">
+        <div class="poster p1">INDIAN<br><small>CINEMA</small></div>
+        <div class="poster p2">WORLD<br><small>WIDE</small></div>
+        <div class="poster p3">BOX<br><small>OFFICE</small></div>
+      </div>
+      <div class="orbit"></div>
+    </div>
+  </section>
+
+  <section id="dashboard" class="stats">
+    <article>
+      <span>Movies tracked</span>
+      <strong id="movieCount">0</strong>
+      <small>Across all industries</small>
+    </article>
+
+    <article>
+      <span>India net total</span>
+      <strong id="indiaTotal">—</strong>
+      <small>Latest available reports</small>
+    </article>
+
+    <article>
+      <span>Worldwide gross</span>
+      <strong id="worldTotal">—</strong>
+      <small>Latest available reports</small>
+    </article>
+
+    <article>
+      <span>Last updated</span>
+      <strong id="lastUpdated">—</strong>
+      <small>Latest reporting date</small>
+    </article>
+  </section>
+
+  <section id="movies" class="content-section">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">COLLECTION DATABASE</p>
+        <h2>Movies <em>& rankings</em></h2>
+      </div>
+
+      <div class="filters">
+        <input id="search" type="search" placeholder="Search movies...">
+
+        <select id="industry">
+          <option value="all">All industries</option>
+          <option value="India">India</option>
+          <option value="Hollywood">Hollywood</option>
+        </select>
+
+        <select id="sort">
+          <option value="recent">Recently updated</option>
+          <option value="world">Worldwide gross</option>
+          <option value="india">India net</option>
+          <option value="title">Movie title</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="movieGrid" class="movie-grid">
+      <div class="empty">Loading movie database...</div>
+    </div>
+  </section>
+
+  <section id="method" class="method">
+    <p class="eyebrow">TRANSPARENT BY DESIGN</p>
+    <h2>Every number needs <em>a source.</em></h2>
+
+    <p>
+      Collection figures are displayed with their available source,
+      reporting date and status. CinemaIP figures are estimates,
+      not official collections. Independent source reports remain
+      separate and are not merged into one figure.
+    </p>
+
+    <div class="method-grid">
+      <div>
+        <b>01 / DISCOVER</b>
+        <span>Track selected Indian and Hollywood movie releases.</span>
+      </div>
+
+      <div>
+        <b>02 / COMPARE</b>
+        <span>Compare reports from permitted data sources.</span>
+      </div>
+
+      <div>
+        <b>03 / TRACK</b>
+        <span>Maintain day-wise collection history and source attribution.</span>
+      </div>
+    </div>
+  </section>
+
 </main>
-<footer><span>AK BOX OFFICE TRACKER</span><span>Independent tracking project · Figures require source attribution</span></footer>
-<div id="adminModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">TRACKER CONTROL ROOM</p><h2>Admin <em>panel</em></h2></div><button id="closeAdmin" class="close">✕</button></div>
-<div class="tabs"><button class="tab active" data-tab="movieForm">Add movie</button><button class="tab" data-tab="reportForm">Add collection</button><button class="tab" data-tab="dataTools">Backup / import</button></div>
-<form id="movieForm" class="panel">
- <label>Movie title<input name="title" required placeholder="e.g. Example Movie"></label>
- <div class="two"><label>Industry<select name="industry"><option>India</option><option>Hollywood</option></select></label><label>Release year<input name="year" type="number" min="1900" max="2100" placeholder="2026"></label></div>
- <label>Poster image URL (optional)<input name="poster" type="url" placeholder="https://…"></label>
- <label>Movie details / TMDB ID (optional)<input name="meta" placeholder="Metadata reference"></label>
- <button class="primary" type="submit">Save movie</button>
-</form>
-<form id="reportForm" class="panel hidden">
- <label>Movie<select name="movieId" id="reportMovie" required></select></label>
- <div class="two"><label>Report date<input name="date" type="date" required></label><label>Collection type<select name="type"><option>India Net</option><option>India Gross</option><option>Worldwide Gross</option><option>Domestic Gross</option><option>International Gross</option></select></label></div>
- <div class="two"><label>Amount<input name="amount" type="number" min="0" step="0.01" required placeholder="0"></label><label>Currency<select name="currency"><option>INR</option><option>USD</option></select></label></div>
- <label>Source name<input name="source" required placeholder="Name of permitted source"></label>
- <label>Source URL<input name="url" type="url" placeholder="https://…"></label>
- <label>Figure status<select name="status"><option>Reported</option><option>Estimate</option><option>Official</option></select></label>
- <button class="primary" type="submit">Save collection report</button>
-</form>
-<div id="dataTools" class="panel hidden"><p>Export a backup of your tracker data or import a previous backup. Data is stored in this browser until you connect a shared database.</p><div class="tool-row"><button id="exportBtn" class="primary">Export JSON backup</button><label class="file-btn">Import JSON<input id="importFile" type="file" accept="application/json"></label></div><button id="clearBtn" class="danger">Clear all local data</button></div>
-<p class="notice">Starter version: data is stored in this browser. It is not yet shared across visitors or devices. Connect a database before public launch.</p>
-</div></div>
+
+<footer>
+  <span>AK BOX OFFICE TRACKER</span>
+  <span>Independent tracking project · Figures require source attribution</span>
+</footer>
+
+<!-- ADMIN PANEL -->
+
+<div id="adminModal" class="modal hidden">
+  <div class="modal-card">
+
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">TRACKER CONTROL ROOM</p>
+        <h2>Admin <em>panel</em></h2>
+      </div>
+      <button id="closeAdmin" class="close">✕</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="movieForm">Add movie</button>
+      <button class="tab" data-tab="reportForm">Add collection</button>
+      <button class="tab" data-tab="dataTools">Backup / import</button>
+    </div>
+
+    <!-- ADD MOVIE -->
+
+    <form id="movieForm" class="panel">
+
+      <label>
+        Movie title
+        <input name="title" required placeholder="Enter movie title">
+      </label>
+
+      <div class="two">
+        <label>
+          Industry
+          <select name="industry">
+            <option>India</option>
+            <option>Hollywood</option>
+          </select>
+        </label>
+
+        <label>
+          Release year
+          <input name="year" type="number" min="1900" max="2100" placeholder="2026">
+        </label>
+      </div>
+
+      <label>
+        Poster image URL
+        <input name="poster" type="url" placeholder="https://...">
+      </label>
+
+      <label>
+        Movie details / TMDB ID
+        <input name="meta" placeholder="Optional metadata reference">
+      </label>
+
+      <button class="primary" type="submit">Save movie</button>
+
+    </form>
+
+    <!-- ADD COLLECTION REPORT -->
+
+    <form id="reportForm" class="panel hidden">
+
+      <label>
+        Movie
+        <select name="movieId" id="reportMovie" required></select>
+      </label>
+
+      <div class="two">
+        <label>
+          Report date
+          <input name="date" type="date" required>
+        </label>
+
+        <label>
+          Collection type
+          <select name="type">
+            <option>India Net</option>
+            <option>India Gross</option>
+            <option>Worldwide Gross</option>
+            <option>Domestic Gross</option>
+            <option>International Gross</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="two">
+        <label>
+          Amount (₹ crore)
+          <input name="amount" type="number" min="0" step="0.01" required placeholder="0">
+        </label>
+
+        <label>
+          Currency
+          <select name="currency">
+            <option>INR</option>
+            <option>USD</option>
+          </select>
+        </label>
+      </div>
+
+      <label>
+        Source name
+        <input name="source" required placeholder="Name of permitted source">
+      </label>
+
+      <label>
+        Source URL
+        <input name="url" type="url" placeholder="https://...">
+      </label>
+
+      <label>
+        Figure status
+        <select name="status">
+          <option>Reported</option>
+          <option>Estimate</option>
+          <option>Official</option>
+        </select>
+      </label>
+
+      <button class="primary" type="submit">Save collection report</button>
+
+    </form>
+
+    <!-- DATA TOOLS -->
+
+    <div id="dataTools" class="panel hidden">
+
+      <p>
+        Export a backup of your tracker data.
+        The tracker uses a shared Supabase database.
+        Import and clear functions are not yet enabled.
+      </p>
+
+      <div class="tool-row">
+        <button id="exportBtn" class="primary">
+          Export JSON backup
+        </button>
+
+        <label class="file-btn">
+          Import JSON
+          <input id="importFile" type="file" accept="application/json">
+        </label>
+      </div>
+
+      <button id="clearBtn" class="danger">
+        Clear all local data
+      </button>
+
+    </div>
+
+    <p class="notice">
+      AK Box Office Tracker uses a shared Supabase database.
+      Collection figures are estimates unless clearly marked otherwise.
+    </p>
+
+  </div>
+</div>
+
 <script src="/app.js"></script>
-</body></html>
+
+</body>
+</html>
