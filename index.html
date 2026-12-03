@@ -1,305 +1,172 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090b10">
-  <meta name="description" content="AK Box Office Tracker - Indian and Hollywood box office collections, daily reports and source comparisons.">
+  <meta name="description" content="Indian and Hollywood box office collections with source-attributed figures.">
   <title>AK Box Office Tracker</title>
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
 <header class="topbar">
-  <a class="brand" href="#dashboard">
-    <span class="brand-mark">AK</span>
-    <span>BOX OFFICE <b>TRACKER</b></span>
-  </a>
-
+  <a class="brand" href="#dashboard">AK <b>BOX OFFICE</b> TRACKER</a>
   <nav>
-    <a href="#dashboard">Dashboard</a>
-    <a href="#movies">Movies</a>
-    <a href="#method">Data policy</a>
+    <a class="nav-link" data-page="dashboard" href="#dashboard">Dashboard</a>
+    <a class="nav-link" data-page="movies" href="#movies">Movies</a>
+    <a class="nav-link" data-page="method" href="#method">Data policy</a>
   </nav>
-
-  <button id="adminBtn" class="outline">Admin</button>
+  <button id="adminBtn" class="btn ghost">Admin</button>
 </header>
 
 <main>
+  <p id="globalMsg" class="msg err"></p>
 
-  <section class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow">THE GLOBAL BOX OFFICE, TRACKED</p>
-      <h1>Numbers tell<br><em>the story.</em></h1>
-      <p class="sub">
-        Track Indian cinema and Hollywood collections in one place.
-        Compare daily reports, worldwide figures and box office performance.
-      </p>
-      <a class="primary" href="#movies">Explore tracker <span>↗</span></a>
+  <!-- DASHBOARD -->
+  <section class="page" data-page="dashboard">
+    <div class="hero">
+      <p class="eyebrow">Indian and Hollywood box office</p>
+      <h1>Daily numbers, <em>sourced.</em></h1>
+      <p class="sub">Latest collections, daily movement and top grossers for tracked movies. Every figure shows its source and date.</p>
     </div>
 
-    <div class="hero-art">
-      <div class="poster-stack">
-        <div class="poster p1">INDIAN<br><small>CINEMA</small></div>
-        <div class="poster p2">WORLD<br><small>WIDE</small></div>
-        <div class="poster p3">BOX<br><small>OFFICE</small></div>
-      </div>
-      <div class="orbit"></div>
+    <div class="stats">
+      <article><span>Movies tracked</span><strong id="statMovies">0</strong></article>
+      <article><span>India net (combined latest)</span><strong id="statIndia">—</strong></article>
+      <article><span>Worldwide gross (combined latest)</span><strong id="statWorld">—</strong></article>
+      <article><span>Latest report</span><strong id="statUpdated">—</strong></article>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel"><h2>Biggest daily movers</h2><ol id="movers" class="rank"></ol></div>
+      <div class="panel"><h2>Top India net</h2><ol id="topIndia" class="rank"></ol></div>
+      <div class="panel"><h2>Top worldwide</h2><ol id="topWorld" class="rank"></ol></div>
+      <div class="panel"><h2>Top overseas</h2><ol id="topOverseas" class="rank"></ol></div>
     </div>
   </section>
 
-  <section id="dashboard" class="stats">
-    <article>
-      <span>Movies tracked</span>
-      <strong id="movieCount">0</strong>
-      <small>Across all industries</small>
-    </article>
-
-    <article>
-      <span>India net total</span>
-      <strong id="indiaTotal">—</strong>
-      <small>Latest available reports</small>
-    </article>
-
-    <article>
-      <span>Worldwide gross</span>
-      <strong id="worldTotal">—</strong>
-      <small>Latest available reports</small>
-    </article>
-
-    <article>
-      <span>Last updated</span>
-      <strong id="lastUpdated">—</strong>
-      <small>Latest reporting date</small>
-    </article>
-  </section>
-
-  <section id="movies" class="content-section">
+  <!-- MOVIES LIST -->
+  <section class="page" data-page="movies">
     <div class="section-head">
-      <div>
-        <p class="eyebrow">COLLECTION DATABASE</p>
-        <h2>Movies <em>& rankings</em></h2>
-      </div>
-
+      <h2>Movies</h2>
       <div class="filters">
-        <input id="search" type="search" placeholder="Search movies...">
-
+        <input id="search" type="search" placeholder="Search title">
         <select id="industry">
           <option value="all">All industries</option>
           <option value="India">India</option>
           <option value="Hollywood">Hollywood</option>
         </select>
-
         <select id="sort">
-          <option value="recent">Recently updated</option>
           <option value="world">Worldwide gross</option>
           <option value="india">India net</option>
-          <option value="title">Movie title</option>
+          <option value="recent">Latest report</option>
+          <option value="title">Title</option>
         </select>
       </div>
     </div>
-
-    <div id="movieGrid" class="movie-grid">
-      <div class="empty">Loading movie database...</div>
-    </div>
+    <div id="movieGrid" class="cards"></div>
   </section>
 
-  <section id="method" class="method">
-    <p class="eyebrow">TRANSPARENT BY DESIGN</p>
-    <h2>Every number needs <em>a source.</em></h2>
-
-    <p>
-      Collection figures are displayed with their available source,
-      reporting date and status. CinemaIP figures are estimates,
-      not official collections. Independent source reports remain
-      separate and are not merged into one figure.
-    </p>
-
-    <div class="method-grid">
-      <div>
-        <b>01 / DISCOVER</b>
-        <span>Track selected Indian and Hollywood movie releases.</span>
-      </div>
-
-      <div>
-        <b>02 / COMPARE</b>
-        <span>Compare reports from permitted data sources.</span>
-      </div>
-
-      <div>
-        <b>03 / TRACK</b>
-        <span>Maintain day-wise collection history and source attribution.</span>
-      </div>
-    </div>
+  <!-- MOVIE DETAIL -->
+  <section class="page" data-page="movie">
+    <a class="back" href="#movies">← All movies</a>
+    <div id="movieDetail"></div>
   </section>
 
+  <!-- DATA POLICY -->
+  <section class="page" data-page="method">
+    <div class="panel prose">
+      <p class="eyebrow">Transparent by design</p>
+      <h2>Every number needs <em>a source.</em></h2>
+      <p>Each figure is shown with its source name, report date and status (Official, Reported or Estimate).</p>
+      <p>Figures from different sources are shown separately and are never merged into one number.</p>
+      <p>Cumulative totals use the latest report for each movie. Daily figures are never added together to make a total.</p>
+      <p>Figures are estimates unless marked Official. This is an independent tracking project.</p>
+    </div>
+  </section>
 </main>
 
 <footer>
   <span>AK BOX OFFICE TRACKER</span>
-  <span>Independent tracking project · Figures require source attribution</span>
+  <span>Independent tracking · Figures require source attribution</span>
 </footer>
 
-<!-- ADMIN PANEL -->
-
+<!-- ADMIN -->
 <div id="adminModal" class="modal hidden">
   <div class="modal-card">
-
     <div class="modal-head">
       <div>
-        <p class="eyebrow">TRACKER CONTROL ROOM</p>
-        <h2>Admin <em>panel</em></h2>
+        <p class="eyebrow">Admin</p>
+        <h2>Tracker control</h2>
       </div>
-      <button id="closeAdmin" class="close">✕</button>
+      <button id="closeAdmin" class="btn ghost">✕</button>
     </div>
 
-    <div class="tabs">
-      <button class="tab active" data-tab="movieForm">Add movie</button>
-      <button class="tab" data-tab="reportForm">Add collection</button>
-      <button class="tab" data-tab="dataTools">Backup / import</button>
-    </div>
-
-    <!-- ADD MOVIE -->
-
-    <form id="movieForm" class="panel">
-
-      <label>
-        Movie title
-        <input name="title" required placeholder="Enter movie title">
-      </label>
-
-      <div class="two">
-        <label>
-          Industry
-          <select name="industry">
-            <option>India</option>
-            <option>Hollywood</option>
-          </select>
-        </label>
-
-        <label>
-          Release year
-          <input name="year" type="number" min="1900" max="2100" placeholder="2026">
-        </label>
-      </div>
-
-      <label>
-        Poster image URL
-        <input name="poster" type="url" placeholder="https://...">
-      </label>
-
-      <label>
-        Movie details / TMDB ID
-        <input name="meta" placeholder="Optional metadata reference">
-      </label>
-
-      <button class="primary" type="submit">Save movie</button>
-
+    <form id="loginForm" class="form">
+      <label>Email <input name="email" type="email" required></label>
+      <label>Password <input name="password" type="password" required></label>
+      <button class="btn primary" type="submit">Sign in</button>
     </form>
 
-    <!-- ADD COLLECTION REPORT -->
-
-    <form id="reportForm" class="panel hidden">
-
-      <label>
-        Movie
-        <select name="movieId" id="reportMovie" required></select>
-      </label>
-
-      <div class="two">
-        <label>
-          Report date
-          <input name="date" type="date" required>
-        </label>
-
-        <label>
-          Collection type
-          <select name="type">
-            <option>India Net</option>
-            <option>India Gross</option>
-            <option>Worldwide Gross</option>
-            <option>Domestic Gross</option>
-            <option>International Gross</option>
-          </select>
-        </label>
+    <div id="adminPanel" class="hidden">
+      <div class="tabs">
+        <button class="tab active" data-tab="movieForm">Add movie</button>
+        <button class="tab" data-tab="reportForm">Add report</button>
       </div>
 
-      <div class="two">
-        <label>
-          Amount (₹ crore)
-          <input name="amount" type="number" min="0" step="0.01" required placeholder="0">
-        </label>
+      <form id="movieForm" class="form">
+        <label>Title <input name="title" required></label>
+        <div class="two">
+          <label>Industry
+            <select name="industry">
+              <option>India</option>
+              <option>Hollywood</option>
+            </select>
+          </label>
+          <label>Release date <input name="release_date" type="date"></label>
+        </div>
+        <label>Poster image URL <input name="poster_url" type="url" placeholder="https://..."></label>
+        <button class="btn primary" type="submit">Save movie</button>
+      </form>
 
-        <label>
-          Currency
-          <select name="currency">
-            <option>INR</option>
-            <option>USD</option>
-          </select>
-        </label>
-      </div>
+      <form id="reportForm" class="form hidden">
+        <label>Movie <select name="movie_id" id="reportMovie" required></select></label>
+        <div class="two">
+          <label>Report date <input name="report_date" type="date" required></label>
+          <label>Day number <input name="day_number" type="number" min="1"></label>
+        </div>
+        <p class="note">All amounts in ₹ crore. Cumulative = running total up to this date.</p>
+        <div class="two">
+          <label>Day India net <input name="day_india_net_cr" type="number" step="0.01" min="0"></label>
+          <label>Cumulative India net <input name="india_net_cr" type="number" step="0.01" min="0"></label>
+        </div>
+        <div class="two">
+          <label>Cumulative India gross <input name="india_gross_cr" type="number" step="0.01" min="0"></label>
+          <label>Cumulative overseas gross <input name="overseas_gross_cr" type="number" step="0.01" min="0"></label>
+        </div>
+        <label>Cumulative worldwide gross <input name="worldwide_gross_cr" type="number" step="0.01" min="0"></label>
+        <div class="two">
+          <label>Source name <input name="source_name" required></label>
+          <label>Status
+            <select name="report_status">
+              <option>Reported</option>
+              <option>Official</option>
+              <option>Estimate</option>
+            </select>
+          </label>
+        </div>
+        <label>Source URL <input name="source_url" type="url" placeholder="https://..."></label>
+        <button class="btn primary" type="submit">Save report</button>
+      </form>
 
-      <label>
-        Source name
-        <input name="source" required placeholder="Name of permitted source">
-      </label>
-
-      <label>
-        Source URL
-        <input name="url" type="url" placeholder="https://...">
-      </label>
-
-      <label>
-        Figure status
-        <select name="status">
-          <option>Reported</option>
-          <option>Estimate</option>
-          <option>Official</option>
-        </select>
-      </label>
-
-      <button class="primary" type="submit">Save collection report</button>
-
-    </form>
-
-    <!-- DATA TOOLS -->
-
-    <div id="dataTools" class="panel hidden">
-
-      <p>
-        Export a backup of your tracker data.
-        The tracker uses a shared Supabase database.
-        Import and clear functions are not yet enabled.
-      </p>
-
-      <div class="tool-row">
-        <button id="exportBtn" class="primary">
-          Export JSON backup
-        </button>
-
-        <label class="file-btn">
-          Import JSON
-          <input id="importFile" type="file" accept="application/json">
-        </label>
-      </div>
-
-      <button id="clearBtn" class="danger">
-        Clear all local data
-      </button>
-
+      <button id="logoutBtn" class="btn ghost">Sign out</button>
     </div>
 
-    <p class="notice">
-      AK Box Office Tracker uses a shared Supabase database.
-      Collection figures are estimates unless clearly marked otherwise.
-    </p>
-
+    <p id="adminMsg" class="msg"></p>
   </div>
 </div>
 
-<script src="/app.js"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
 </body>
 </html>
