@@ -45,6 +45,7 @@ def day_number(collection_date, release):
 def main():
     cinema = http(CINEMA_URL, headers={"X-API-Key": CINEMAIP_KEY})
     movies = cinema.get("movies")
+    print("SAMPLE MOVIE:", json.dumps(movies[0] if movies else {})[:1500])
     if not isinstance(movies, list):
         raise RuntimeError("CinemaIP response has no movie list")
 
@@ -107,11 +108,3 @@ def main():
                 db("collection_reports", {}, "POST", report)
 
             saved_reports += 1
-
-    print(f"CinemaIP movies processed: {saved_movies}")
-    print(f"Daily reports processed: {saved_reports}")
-    print("CinemaIP import completed successfully.")
-
-
-if __name__ == "__main__":
-    main()
