@@ -5,7 +5,7 @@ import urllib.parse
 import urllib.error
 from datetime import date
 
-CINEMA_URL = "https://cinemaip-api-48276813435.asia-south1.run.app/v1/boxoffice/charts?days=7&limit=25"
+CINEMA_URL = "https://cinemaip-api-48276813435.asia-south1.run.app/v1/boxoffice/charts?days=60&limit=25"
 SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
 SUPABASE_SECRET = os.environ["SUPABASE_SECRET_KEY"]
 CINEMAIP_KEY = os.environ["CINEMAIP_API_KEY"]
