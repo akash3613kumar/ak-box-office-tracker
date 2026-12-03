@@ -1,4 +1,3 @@
-
 name: AK Box Office Tracker - 6 Hour Import
 
 on:
@@ -44,10 +43,7 @@ jobs:
                       f"Request failed: HTTP {e.code} - {e.read().decode()[:500]}"
                   )
 
-          cinema = request(
-              cinema_url,
-              headers={"X-API-Key": api_key}
-          )
+          cinema = request(cinema_url, headers={"X-API-Key": api_key})
 
           if not isinstance(cinema.get("movies"), list):
               raise RuntimeError("CinemaIP response has no movie list")
@@ -93,9 +89,7 @@ jobs:
                       movie_data
                   )
               else:
-                  created = db_request(
-                      "movies", {}, "POST", movie_data
-                  )
+                  created = db_request("movies", {}, "POST", movie_data)
                   if not created:
                       raise RuntimeError(f"Could not save movie: {title}")
                   movie_id = created[0]["id"]
@@ -114,48 +108,19 @@ jobs:
                       if difference > 0:
                           day_number = difference
 
+                  day_net_cr = round(
+                      float(daily.get("net_revenue") or 0) / 10000000, 4
+                  )
+
                   report = {
                       "movie_id": movie_id,
+                      "report_date": collection_date,
                       "collection_date": collection_date,
                       "day_number": day_number,
-                      "india_net_cr": round(
-                          float(daily.get("net_revenue") or 0) / 10000000, 4
-                      ),
-                      "india_gross_cr": round(
-                          float(daily.get("gross_revenue") or 0) / 10000000, 4
-                      ),
+                      "day_india_net_cr": day_net_cr,
+                      "india_net_cr": None,
+                      "india_gross_cr": None,
                       "overseas_gross_cr": None,
                       "worldwide_gross_cr": None,
                       "source_name": "CinemaIP",
-                      "source_url": "https://cinemaip.ai/data-api",
-                      "report_status": "Estimate"
-                  }
-
-                  old_report = db_request(
-                      "collection_reports",
-                      {
-                          "movie_id": f"eq.{movie_id}",
-                          "collection_date": f"eq.{collection_date}",
-                          "source_name": "eq.CinemaIP",
-                          "select": "id"
-                      }
-                  )
-
-                  if old_report:
-                      db_request(
-                          "collection_reports",
-                          {"id": f"eq.{old_report[0]['id']}"},
-                          "PATCH",
-                          report
-                      )
-                  else:
-                      db_request(
-                          "collection_reports", {}, "POST", report
-                      )
-
-                  saved_reports += 1
-
-          print(f"CinemaIP movies processed: {saved_movies}")
-          print(f"Daily reports processed: {saved_reports}")
-          print("CinemaIP import completed successfully.")
-          PY
+                      "sou
